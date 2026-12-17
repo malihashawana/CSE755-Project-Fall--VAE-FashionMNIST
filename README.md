@@ -13,8 +13,8 @@ The first run downloads [Fashion-MNIST](https://github.com/zalandoresearch/fashi
 through [torchvision](https://docs.pytorch.org/vision/0.24/generated/torchvision.datasets.FashionMNIST.html).
 Later runs reuse the files in `data/FashionMNIST/raw/`. Git ignores this directory.
 
-**Group seed 147.** Appendix A takes the last four digits of the group's smallest
-student ID (`0147`) as an integer (`147`). Both the command and `train_val_loaders()`
+**Group seed 1002.** Appendix A uses the last four digits of the group's smallest
+student ID as the seed. Both the command and `train_val_loaders()`
 use this seed by default to recreate the split and training shuffle order on each run.
 
 - `train_val_loaders()` returns 55,000 training and 5,000 validation examples.

@@ -7,7 +7,7 @@ from torchvision.datasets import FashionMNIST
 from torchvision.transforms import ToTensor
 
 DATA_DIR = Path(__file__).resolve().parents[1] / "data"
-GROUP_SEED = 147
+GROUP_SEED = 1002
 BATCH_SIZE = 128
 
 
