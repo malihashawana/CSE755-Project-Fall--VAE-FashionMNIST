@@ -10,3 +10,48 @@ def reconstruction_loss(recon_logits, x):
     image_loss = pixel_loss.flatten(start_dim=1).sum(dim=1)
 
     return image_loss.mean()
+
+def kl_divergence(mu, logvar):
+    kl_per_dim = -0.5 * (
+        1 + logvar - mu.pow(2) - logvar.exp()
+    )
+
+    kl_per_image = kl_per_dim.sum(dim=1)
+
+    return kl_per_image.mean()
+
+def negative_elbo(recon_logits, x, mu, logvar):
+    recon = reconstruction_loss(recon_logits, x)
+    kl = kl_divergence(mu, logvar)
+
+    return recon + kl
+
+def beta_vae_loss(recon_logits, x, mu, logvar, beta=1.0):
+    recon = reconstruction_loss(recon_logits, x)
+    kl = kl_divergence(mu, logvar)
+
+    return recon + beta * kl
+
+
+def kl_per_dimension(mu, logvar):
+    kl_per_dim = -0.5 * (
+        1 + logvar - mu.pow(2) - logvar.exp()
+    )
+
+    return kl_per_dim.mean(dim=0)
+
+
+def loss_components(recon_logits, x, mu, logvar, beta=1.0):
+    recon = reconstruction_loss(recon_logits, x)
+    kl = kl_divergence(mu, logvar)
+    per_dim_kl = kl_per_dimension(mu, logvar)
+
+    total_loss = recon + beta * kl
+
+    return {
+        "total_loss": total_loss,
+        "reconstruction_loss": recon,
+        "kl_divergence": kl,
+        "weighted_kl": beta * kl,
+        "kl_per_dimension": per_dim_kl
+    }
