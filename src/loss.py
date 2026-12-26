@@ -46,12 +46,20 @@ def loss_components(recon_logits, x, mu, logvar, beta=1.0):
     kl = kl_divergence(mu, logvar)
     per_dim_kl = kl_per_dimension(mu, logvar)
 
+    neg_elbo = recon + kl
+    elbo_value = -neg_elbo
     total_loss = recon + beta * kl
 
     return {
         "total_loss": total_loss,
+        "elbo": elbo_value,
+        "negative_elbo": neg_elbo,
         "reconstruction_loss": recon,
         "kl_divergence": kl,
         "weighted_kl": beta * kl,
         "kl_per_dimension": per_dim_kl
     }
+
+
+def elbo(recon_logits, x, mu, logvar):
+    return -negative_elbo(recon_logits, x, mu, logvar)
