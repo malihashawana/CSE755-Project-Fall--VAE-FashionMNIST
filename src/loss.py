@@ -10,3 +10,18 @@ def reconstruction_loss(recon_logits, x):
     image_loss = pixel_loss.flatten(start_dim=1).sum(dim=1)
 
     return image_loss.mean()
+
+def kl_divergence(mu, logvar):
+    kl_per_dim = -0.5 * (
+        1 + logvar - mu.pow(2) - logvar.exp()
+    )
+
+    kl_per_image = kl_per_dim.sum(dim=1)
+
+    return kl_per_image.mean()
+
+def negative_elbo(recon_logits, x, mu, logvar):
+    recon = reconstruction_loss(recon_logits, x)
+    kl = kl_divergence(mu, logvar)
+
+    return recon + kl
