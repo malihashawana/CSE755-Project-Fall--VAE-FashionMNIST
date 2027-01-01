@@ -6,37 +6,37 @@ A Variational Autoencoder (VAE) is a probabilistic generative model that learns 
 
 Let:
 
-- \(x\) denote an observed input image.
-- \(z\) denote a continuous latent variable.
-- \(\theta\) denote the decoder parameters.
-- \(\phi\) denote the encoder parameters.
+- $`x`$ denote an observed input image.
+- $`z`$ denote a continuous latent variable.
+- $`\theta`$ denote the decoder parameters.
+- $`\phi`$ denote the encoder parameters.
 
 The joint probability distribution is defined as:
 
-\[
+```math
 p_\theta(x,z)=p_\theta(x\mid z)p(z)
-\]
+```
 
 where:
 
-- \(p(z)\) is the prior distribution over latent variables.
-- \(p_\theta(x\mid z)\) is the conditional likelihood of generating the observation from the latent variable.
+- $`p(z)`$ is the prior distribution over latent variables.
+- $`p_\theta(x\mid z)`$ is the conditional likelihood of generating the observation from the latent variable.
 
 The latent prior is assumed to be a standard multivariate Gaussian distribution:
 
-\[
+```math
 p(z)=\mathcal{N}(0,I)
-\]
+```
 
 The generative process is:
 
-\[
+```math
 z\sim p(z)
-\]
+```
 
-\[
+```math
 x\sim p_\theta(x\mid z)
-\]
+```
 
 The objective is to learn the model parameters that maximize the likelihood of the observed data.
 
@@ -46,23 +46,21 @@ The objective is to learn the model parameters that maximize the likelihood of t
 
 The marginal likelihood, also known as the evidence, is obtained by integrating the joint distribution over the latent space:
 
-\[
+```math
 p_\theta(x)=\int p_\theta(x,z)\,dz
-\]
+```
 
 Substituting the joint distribution:
 
-\[
+```math
 p_\theta(x)=\int p_\theta(x\mid z)p(z)\,dz
-\]
+```
 
 Taking the logarithm:
 
-\[
-\log p_\theta(x)
-=
-\log\int p_\theta(x\mid z)p(z)\,dz
-\]
+```math
+\log p_\theta(x) = \log\int p_\theta(x\mid z)p(z)\,dz
+```
 
 For a nonlinear neural-network decoder, this integral is generally analytically intractable.
 
@@ -76,54 +74,45 @@ To address this problem, variational inference introduces an approximate posteri
 
 According to Bayes' theorem, the true posterior distribution is:
 
-\[
-p_\theta(z\mid x)
-=
-\frac{p_\theta(x\mid z)p(z)}
-{p_\theta(x)}
-\]
+```math
+p_\theta(z\mid x) = \frac{p_\theta(x\mid z)p(z)} {p_\theta(x)}
+```
 
 Since the marginal likelihood is difficult to compute, evaluating the true posterior is also challenging.
 
 Variational inference introduces a tractable approximate posterior:
 
-\[
+```math
 q_\phi(z\mid x)
-\]
+```
 
 The encoder parameterizes this approximate posterior as a diagonal Gaussian distribution:
 
-\[
-q_\phi(z\mid x)
-=
-\mathcal{N}
-\left(
-\mu_\phi(x),
-\operatorname{diag}(\sigma_\phi^2(x))
-\right)
-\]
+```math
+q_\phi(z\mid x) = \mathcal{N} \left( \mu_\phi(x), \mathrm{diag}(\sigma_\phi^2(x)) \right)
+```
 
 The encoder predicts two vectors:
 
-\[
+```math
 \mu=\mu_\phi(x)
-\]
+```
 
-\[
+```math
 \text{logvar}=\log\sigma_\phi^2(x)
-\]
+```
 
 The variance can be recovered as:
 
-\[
+```math
 \sigma^2=\exp(\text{logvar})
-\]
+```
 
 The standard deviation is therefore:
 
-\[
+```math
 \sigma=\exp\left(\frac{\text{logvar}}{2}\right)
-\]
+```
 
 This parameterization allows the encoder to represent the approximate posterior using its mean and log-variance.
 
@@ -135,36 +124,21 @@ This parameterization allows the encoder to represent the approximate posterior 
 
 Starting from the marginal log-likelihood:
 
-\[
-\log p_\theta(x)
-=
-\log\int p_\theta(x,z)\,dz
-\]
+```math
+\log p_\theta(x) = \log\int p_\theta(x,z)\,dz
+```
 
 Multiplying and dividing the integrand by the approximate posterior:
 
-\[
-\log p_\theta(x)
-=
-\log\int
-q_\phi(z\mid x)
-\frac{p_\theta(x,z)}
-{q_\phi(z\mid x)}
-\,dz
-\]
+```math
+\log p_\theta(x) = \log\int q_\phi(z\mid x) \frac{p_\theta(x,z)} {q_\phi(z\mid x)} \,dz
+```
 
 Using the definition of expectation:
 
-\[
-\log p_\theta(x)
-=
-\log
-\mathbb{E}_{q_\phi(z\mid x)}
-\left[
-\frac{p_\theta(x,z)}
-{q_\phi(z\mid x)}
-\right]
-\]
+```math
+\log p_\theta(x) = \log \mathbb{E}_{q_\phi(z\mid x)} \left[ \frac{p_\theta(x,z)} {q_\phi(z\mid x)} \right]
+```
 
 ### 4.2 Applying Jensen's Inequality
 
@@ -172,57 +146,39 @@ The logarithm is a concave function.
 
 Therefore, Jensen's inequality states that:
 
-\[
-\log\mathbb{E}[Y]
-\geq
-\mathbb{E}[\log Y]
-\]
+```math
+\log\mathbb{E}[Y] \geq \mathbb{E}[\log Y]
+```
 
 Applying Jensen's inequality:
 
-\[
-\log p_\theta(x)
-\geq
-\mathbb{E}_{q_\phi(z\mid x)}
-\left[
-\log
-\frac{p_\theta(x,z)}
-{q_\phi(z\mid x)}
-\right]
-\]
+```math
+\log p_\theta(x) \geq \mathbb{E}_{q_\phi(z\mid x)} \left[ \log \frac{p_\theta(x,z)} {q_\phi(z\mid x)} \right]
+```
 
 The right-hand side defines the Evidence Lower Bound:
 
-\[
-\mathcal{L}_{ELBO}(x)
-=
-\mathbb{E}_{q_\phi(z\mid x)}
-\left[
-\log
-\frac{p_\theta(x,z)}
-{q_\phi(z\mid x)}
-\right]
-\]
+```math
+\mathcal{L}_{ELBO}(x) = \mathbb{E}_{q_\phi(z\mid x)} \left[ \log \frac{p_\theta(x,z)} {q_\phi(z\mid x)} \right]
+```
 
 Thus:
 
-\[
-\boxed{
-\log p_\theta(x)\geq\mathcal{L}_{ELBO}(x)
-}
-\]
+```math
+\boxed{ \log p_\theta(x)\geq\mathcal{L}_{ELBO}(x) }
+```
 
 ### 4.3 Expanding the Joint Distribution
 
 Recall that:
 
-\[
+```math
 p_\theta(x,z)=p_\theta(x\mid z)p(z)
-\]
+```
 
-Substituting into the ELBO:
+  Substituting into the ELBO:  
 
-\[
+```math
 \mathcal{L}_{ELBO}(x)
 =
 \mathbb{E}_{q_\phi(z\mid x)}
@@ -231,11 +187,11 @@ Substituting into the ELBO:
 \frac{p_\theta(x\mid z)p(z)}
 {q_\phi(z\mid x)}
 \right]
-\]
+```
 
-Using logarithm properties:
+  Using logarithm properties:  
 
-\[
+```math
 \mathcal{L}_{ELBO}(x)
 =
 \mathbb{E}_{q_\phi(z\mid x)}
@@ -245,11 +201,11 @@ Using logarithm properties:
 \left[
 \log\frac{p(z)}{q_\phi(z\mid x)}
 \right]
-\]
+```
 
-The second term is the negative KL divergence:
+  The second term is the negative KL divergence:  
 
-\[
+```math
 \mathbb{E}_{q_\phi(z\mid x)}
 \left[
 \log\frac{p(z)}{q_\phi(z\mid x)}
@@ -259,11 +215,11 @@ The second term is the negative KL divergence:
 \left(
 q_\phi(z\mid x)\|p(z)
 \right)
-\]
+```
 
-Therefore, the final ELBO expression is:
+  Therefore, the final ELBO expression is:  
 
-\[
+```math
 \boxed{
 \mathcal{L}_{ELBO}(x)
 =
@@ -275,7 +231,7 @@ D_{KL}
 q_\phi(z\mid x)\|p(z)
 \right)
 }
-\]
+```
 
 The ELBO consists of two main components:
 
@@ -290,7 +246,7 @@ The first term encourages accurate reconstruction, while the second regularizes 
 
 Consider the KL divergence between the approximate posterior and the true posterior:
 
-\[
+```math
 D_{KL}
 \left(
 q_\phi(z\mid x)\|p_\theta(z\mid x)
@@ -302,20 +258,20 @@ q_\phi(z\mid x)\|p_\theta(z\mid x)
 \frac{q_\phi(z\mid x)}
 {p_\theta(z\mid x)}
 \right]
-\]
+```
 
-Using Bayes' theorem:
+  Using Bayes' theorem:  
 
-\[
+```math
 p_\theta(z\mid x)
 =
 \frac{p_\theta(x,z)}
 {p_\theta(x)}
-\]
+```
 
-Substituting:
+  Substituting:  
 
-\[
+```math
 D_{KL}
 =
 \mathbb{E}_{q_\phi(z\mid x)}
@@ -324,11 +280,11 @@ D_{KL}
 \frac{q_\phi(z\mid x)p_\theta(x)}
 {p_\theta(x,z)}
 \right]
-\]
+```
 
-Expanding the logarithm:
+  Expanding the logarithm:  
 
-\[
+```math
 D_{KL}
 =
 \mathbb{E}_{q_\phi(z\mid x)}
@@ -338,58 +294,37 @@ D_{KL}
 -
 \mathbb{E}_{q_\phi(z\mid x)}
 [\log p_\theta(x,z)]
-\]
+```
 
 Rearranging:
 
-\[
-\log p_\theta(x)
-=
-\mathbb{E}_{q_\phi(z\mid x)}
-\left[
-\log
-\frac{p_\theta(x,z)}
-{q_\phi(z\mid x)}
-\right]
-+
-D_{KL}
-\left(
-q_\phi(z\mid x)\|p_\theta(z\mid x)
-\right)
-\]
+```math
+\log p_\theta(x) = \mathbb{E}_{q_\phi(z\mid x)} \left[ \log \frac{p_\theta(x,z)} {q_\phi(z\mid x)} \right] + D_{KL} \left( q_\phi(z\mid x)\Vert{}p_\theta(z\mid x) \right)
+```
 
 Since the expectation is the ELBO:
 
-\[
-\boxed{
-\log p_\theta(x)
-=
-\mathcal{L}_{ELBO}(x)
-+
-D_{KL}
-\left(
-q_\phi(z\mid x)\|p_\theta(z\mid x)
-\right)
-}
-\]
+```math
+\boxed{ \log p_\theta(x) = \mathcal{L}_{ELBO}(x) + D_{KL} \left( q_\phi(z\mid x)\Vert{}p_\theta(z\mid x) \right) }
+```
 
 KL divergence is always non-negative:
 
-\[
-D_{KL}(q\|p)\geq0
-\]
+```math
+D_{KL}(q\Vert{}p)\geq0
+```
 
 Therefore:
 
-\[
+```math
 \log p_\theta(x)\geq\mathcal{L}_{ELBO}(x)
-\]
+```
 
 The lower bound becomes tight when the approximate posterior matches the true posterior:
 
-\[
+```math
 q_\phi(z\mid x)=p_\theta(z\mid x)
-\]
+```
 
 almost everywhere.
 
@@ -401,152 +336,89 @@ almost everywhere.
 
 Fashion-MNIST images have dimensions:
 
-\[
+```math
 28\times28=784
-\]
+```
 
 The pixel intensities are normalized to the range:
 
-\[
+```math
 x_i\in[0,1]
-\]
+```
 
 Let the decoder output raw logits:
 
-\[
+```math
 a=f_\theta(z)
-\]
+```
 
 The reconstructed pixel probabilities are obtained using the sigmoid function:
 
-\[
-\hat{x}_i=\operatorname{sigmoid}(a_i)
-\]
+```math
+\hat{x}_i=\mathrm{sigmoid}(a_i)
+```
 
 where:
 
-\[
-\operatorname{sigmoid}(a_i)
-=
-\frac{1}{1+\exp(-a_i)}
-\]
+```math
+\mathrm{sigmoid}(a_i) = \frac{1}{1+\exp(-a_i)}
+```
 
 ### 6.2 Bernoulli Likelihood
 
 Assuming conditional independence between pixels, the decoder likelihood is modeled using a product of Bernoulli distributions:
 
-\[
-p_\theta(x\mid z)
-=
-\prod_{i=1}^{784}
-\hat{x}_i^{x_i}
-(1-\hat{x}_i)^{1-x_i}
-\]
+```math
+p_\theta(x\mid z) = \prod_{i=1}^{784} \hat{x}_i^{x_i} (1-\hat{x}_i)^{1-x_i}
+```
 
 Taking the logarithm converts the product into a summation:
 
-\[
-\log p_\theta(x\mid z)
-=
-\log
-\prod_{i=1}^{784}
-\hat{x}_i^{x_i}
-(1-\hat{x}_i)^{1-x_i}
-\]
+```math
+\log p_\theta(x\mid z) = \log \prod_{i=1}^{784} \hat{x}_i^{x_i} (1-\hat{x}_i)^{1-x_i}
+```
 
 Using the logarithm of a product:
 
-\[
-\log p_\theta(x\mid z)
-=
-\sum_{i=1}^{784}
-\log
-\left[
-\hat{x}_i^{x_i}
-(1-\hat{x}_i)^{1-x_i}
-\right]
-\]
+```math
+\log p_\theta(x\mid z) = \sum_{i=1}^{784} \log \left[ \hat{x}_i^{x_i} (1-\hat{x}_i)^{1-x_i} \right]
+```
 
 Applying logarithm properties:
 
-\[
-\log p_\theta(x\mid z)
-=
-\sum_{i=1}^{784}
-\left[
-x_i\log\hat{x}_i
-+
-(1-x_i)\log(1-\hat{x}_i)
-\right]
-\]
+```math
+\log p_\theta(x\mid z) = \sum_{i=1}^{784} \left[ x_i\log\hat{x}_i + (1-x_i)\log(1-\hat{x}_i) \right]
+```
 
 The negative log-likelihood becomes:
 
-\[
--\log p_\theta(x\mid z)
-=
--\sum_{i=1}^{784}
-\left[
-x_i\log\hat{x}_i
-+
-(1-x_i)\log(1-\hat{x}_i)
-\right]
-\]
+```math
+-\log p_\theta(x\mid z) = -\sum_{i=1}^{784} \left[ x_i\log\hat{x}_i + (1-x_i)\log(1-\hat{x}_i) \right]
+```
 
 ### 6.3 Binary Cross-Entropy
 
 The resulting reconstruction objective is:
 
-\[
-\boxed{
-\mathcal{L}_{recon}
-=
--\sum_{i=1}^{784}
-\left[
-x_i\log\hat{x}_i
-+
-(1-x_i)\log(1-\hat{x}_i)
-\right]
-}
-\]
+```math
+\boxed{ \mathcal{L}_{recon} = -\sum_{i=1}^{784} \left[ x_i\log\hat{x}_i + (1-x_i)\log(1-\hat{x}_i) \right] }
+```
 
 This is the Binary Cross-Entropy (BCE) reconstruction objective.
 
-For normalized grayscale Fashion-MNIST images, BCE is commonly used with pixel values in \([0,1]\) as soft targets. This is a practical reconstruction objective based on the Bernoulli likelihood formulation.
+For normalized grayscale Fashion-MNIST images, BCE is commonly used with pixel values in $`[0,1]`$ as soft targets. This is a practical reconstruction objective based on the Bernoulli likelihood formulation.
 
-### 6.4 Numerically Stable BCE with Logits
+### 6.4 Why a Bernoulli Likelihood
 
-Instead of explicitly applying sigmoid and calculating logarithms, PyTorch provides `binary_cross_entropy_with_logits()`.
+The pixels lie in $`[0,1]`$ and the sigmoid output lies in the same range. The Bernoulli choice also gives the BCE loss, whose gradient with respect to the logit is simply $`\hat{x}_i-x_i`$. A fixed-variance Gaussian would give a scaled squared error instead, and the chosen variance would change the weight of reconstruction against KL. That would mix with the effect of $`\beta`$, which this project studies.
 
-For a logit \(a\) and target \(x\), the numerically stable BCE expression is:
+**Limitation:** Fashion-MNIST pixels are grayscale, not binary, so the Bernoulli expression is not a normalized density over $`[0,1]`$. Because BCE is linear in $`x_i`$, it equals the expected loss on a binary image $`b`$ whose pixels are drawn with $`b_i\sim\mathrm{Bernoulli}(x_i)`$:
 
-\[
-\ell(a,x)
-=
-\max(a,0)-ax+
-\log(1+\exp(-|a|))
-\]
+```math
+\ell(a_i,x_i)=\mathbb{E}_{b_i}\left[-\log p(b_i\mid a_i)\right]
+```
 
-This avoids numerical instability that may occur when probabilities become very close to zero or one.
-
-### 6.5 Batch-Level Reconstruction Loss
-
-For a batch of \(B\) images:
-
-\[
-\boxed{
-\mathcal{L}_{recon}^{batch}
-=
-\frac{1}{B}
-\sum_{b=1}^{B}
-\sum_{i=1}^{784}
-\ell(a_{b,i},x_{b,i})
-}
-\]
-
-The loss is summed over all pixels within each image and averaged over the batch.
-
-This is the reduction strategy used in the project implementation.
+The reported value is therefore a bound for this randomly binarized data, not the exact log-likelihood of the grayscale image.
 
 ---
 
@@ -556,304 +428,171 @@ The KL divergence measures how different the approximate posterior distribution 
 
 Its general definition is:
 
-\[
-D_{KL}(q\|p)
-=
-\int q(z)\log\frac{q(z)}{p(z)}\,dz
-\]
+```math
+D_{KL}(q\Vert{}p) = \int q(z)\log\frac{q(z)}{p(z)}\,dz
+```
 
 Equivalently:
 
-\[
-D_{KL}(q\|p)
-=
-\mathbb{E}_{q}
-[\log q(z)-\log p(z)]
-\]
+```math
+D_{KL}(q\Vert{}p) = \mathbb{E}_{q} [\log q(z)-\log p(z)]
+```
 
 For the VAE, the approximate posterior is:
 
-\[
-q_\phi(z\mid x)
-=
-\mathcal{N}
-(\mu,\operatorname{diag}(\sigma^2))
-\]
+```math
+q_\phi(z\mid x) = \mathcal{N} (\mu,\mathrm{diag}(\sigma^2))
+```
 
 The prior is:
 
-\[
+```math
 p(z)=\mathcal{N}(0,I)
-\]
+```
 
 ### 7.1 Log-Density of the Approximate Posterior
 
 For a single latent dimension:
 
-\[
-q(z_j)
-=
-\frac{1}{\sqrt{2\pi\sigma_j^2}}
-\exp
-\left(
--\frac{(z_j-\mu_j)^2}{2\sigma_j^2}
-\right)
-\]
+```math
+q(z_j) = \frac{1}{\sqrt{2\pi\sigma_j^2}} \exp \left( -\frac{(z_j-\mu_j)^2}{2\sigma_j^2} \right)
+```
 
 Taking the logarithm:
 
-\[
-\log q(z_j)
-=
--\frac{1}{2}\log(2\pi)
--\frac{1}{2}\log\sigma_j^2
--\frac{(z_j-\mu_j)^2}{2\sigma_j^2}
-\]
+```math
+\log q(z_j) = -\frac{1}{2}\log(2\pi) -\frac{1}{2}\log\sigma_j^2 -\frac{(z_j-\mu_j)^2}{2\sigma_j^2}
+```
 
 ### 7.2 Log-Density of the Prior
 
 For a standard normal distribution:
 
-\[
-p(z_j)
-=
-\frac{1}{\sqrt{2\pi}}
-\exp\left(-\frac{z_j^2}{2}\right)
-\]
+```math
+p(z_j) = \frac{1}{\sqrt{2\pi}} \exp\left(-\frac{z_j^2}{2}\right)
+```
 
 Taking the logarithm:
 
-\[
-\log p(z_j)
-=
--\frac{1}{2}\log(2\pi)
--\frac{z_j^2}{2}
-\]
+```math
+\log p(z_j) = -\frac{1}{2}\log(2\pi) -\frac{z_j^2}{2}
+```
 
 ### 7.3 Evaluating the KL Expectation
 
 Substitute both log-densities into the KL definition:
 
-\[
-D_{KL}(q_j\|p_j)
-=
-\mathbb{E}_{q_j}
-[\log q(z_j)-\log p(z_j)]
-\]
+```math
+D_{KL}(q_j\Vert{}p_j) = \mathbb{E}_{q_j} [\log q(z_j)-\log p(z_j)]
+```
 
 Expanding:
 
-\[
-D_{KL}(q_j\|p_j)
-=
-\mathbb{E}_{q_j}
-\left[
--\frac{1}{2}\log\sigma_j^2
--\frac{(z_j-\mu_j)^2}{2\sigma_j^2}
-+\frac{z_j^2}{2}
-\right]
-\]
+```math
+D_{KL}(q_j\Vert{}p_j) = \mathbb{E}_{q_j} \left[ -\frac{1}{2}\log\sigma_j^2 -\frac{(z_j-\mu_j)^2}{2\sigma_j^2} +\frac{z_j^2}{2} \right]
+```
 
-The common \(-\frac12\log(2\pi)\) terms cancel.
+The common $`-\frac12\log(2\pi)`$ terms cancel.
 
 Using the Gaussian expectation identities:
 
-\[
+```math
 \mathbb{E}_q[z_j]=\mu_j
-\]
+```
 
-\[
+```math
 \mathbb{E}_q[(z_j-\mu_j)^2]=\sigma_j^2
-\]
+```
 
-\[
-\mathbb{E}_q[z_j^2]
-=
-\mu_j^2+\sigma_j^2
-\]
+```math
+\mathbb{E}_q[z_j^2] = \mu_j^2+\sigma_j^2
+```
 
 Substituting:
 
-\[
-D_{KL}(q_j\|p_j)
-=
--\frac{1}{2}\log\sigma_j^2
--\frac{1}{2\sigma_j^2}\sigma_j^2
-+\frac{1}{2}(\mu_j^2+\sigma_j^2)
-\]
+```math
+D_{KL}(q_j\Vert{}p_j) = -\frac{1}{2}\log\sigma_j^2 -\frac{1}{2\sigma_j^2}\sigma_j^2 +\frac{1}{2}(\mu_j^2+\sigma_j^2)
+```
 
 Simplifying:
 
-\[
-D_{KL}(q_j\|p_j)
-=
--\frac{1}{2}\log\sigma_j^2
--\frac{1}{2}
-+\frac{1}{2}\mu_j^2
-+\frac{1}{2}\sigma_j^2
-\]
+```math
+D_{KL}(q_j\Vert{}p_j) = -\frac{1}{2}\log\sigma_j^2 -\frac{1}{2} +\frac{1}{2}\mu_j^2 +\frac{1}{2}\sigma_j^2
+```
 
 Therefore:
 
-\[
-\boxed{
-D_{KL}(q_j\|p_j)
-=
-\frac{1}{2}
-\left(
-\mu_j^2+\sigma_j^2-1-\log\sigma_j^2
-\right)
-}
-\]
+```math
+\boxed{ D_{KL}(q_j\Vert{}p_j) = \frac{1}{2} \left( \mu_j^2+\sigma_j^2-1-\log\sigma_j^2 \right) }
+```
 
 ### 7.4 Multidimensional KL Divergence
 
-Because the approximate posterior has diagonal covariance and the prior has independent dimensions, the total KL divergence is the sum across all \(d\) latent dimensions:
+Because the approximate posterior has diagonal covariance and the prior has independent dimensions, the total KL divergence is the sum across all $`d`$ latent dimensions:
 
-\[
-\boxed{
-D_{KL}(q_\phi(z\mid x)\|p(z))
-=
-\frac{1}{2}
-\sum_{j=1}^{d}
-\left(
-\mu_j^2+\sigma_j^2-1-\log\sigma_j^2
-\right)
-}
-\]
+```math
+\boxed{ D_{KL}(q_\phi(z\mid x)\Vert{}p(z)) = \frac{1}{2} \sum_{j=1}^{d} \left( \mu_j^2+\sigma_j^2-1-\log\sigma_j^2 \right) }
+```
 
 ### 7.5 Log-Variance Representation
 
 The encoder predicts log variance:
 
-\[
+```math
 v_j=\log\sigma_j^2
-\]
+```
 
 Therefore:
 
-\[
+```math
 \sigma_j^2=\exp(v_j)
-\]
+```
 
 Substituting into the analytical KL expression:
 
-\[
-D_{KL}
-=
-\frac{1}{2}
-\sum_{j=1}^{d}
-\left(
-\mu_j^2+\exp(v_j)-1-v_j
-\right)
-\]
+```math
+D_{KL} = \frac{1}{2} \sum_{j=1}^{d} \left( \mu_j^2+\exp(v_j)-1-v_j \right)
+```
 
 Rearranging:
 
-\[
-\boxed{
-D_{KL}
-=
--\frac{1}{2}
-\sum_{j=1}^{d}
-\left(
-1+v_j-\mu_j^2-\exp(v_j)
-\right)
-}
-\]
+```math
+\boxed{ D_{KL} = -\frac{1}{2} \sum_{j=1}^{d} \left( 1+v_j-\mu_j^2-\exp(v_j) \right) }
+```
 
-This is the closed-form KL expression implemented in the project.
 
-### 7.6 Batch-Level KL Divergence
 
-For a batch of \(B\) observations:
-
-\[
-\boxed{
-\mathcal{L}_{KL}^{batch}
-=
--\frac{1}{2B}
-\sum_{b=1}^{B}
-\sum_{j=1}^{d}
-\left(
-1+v_{b,j}
--\mu_{b,j}^2
--\exp(v_{b,j})
-\right)
-}
-\]
-
-The KL contribution is first summed over latent dimensions for each observation and then averaged across the batch.
-
-### 7.7 Per-Dimension KL Divergence
-
-The KL contribution of latent dimension \(j\) for observation \(b\) is:
-
-\[
-KL_{b,j}
-=
-\frac{1}{2}
-\left(
-\mu_{b,j}^2+\exp(v_{b,j})
--1-v_{b,j}
-\right)
-\]
-
-The mean KL contribution of dimension \(j\) across the batch is:
-
-\[
-\overline{KL}_j
-=
-\frac{1}{B}
-\sum_{b=1}^{B}KL_{b,j}
-\]
-
-Therefore:
-
-\[
-\boxed{
-\mathcal{L}_{KL}^{batch}
-=
-\sum_{j=1}^{d}\overline{KL}_j
-}
-\]
-
-This allows the contribution of individual latent dimensions to be monitored.
-
-### 7.8 Zero KL Condition
+### 7.6 Zero KL Condition
 
 If the approximate posterior equals the standard normal prior:
 
-\[
+```math
 \mu_j=0
-\]
+```
 
-\[
+```math
 \sigma_j^2=1
-\]
+```
 
 Then:
 
-\[
+```math
 v_j=\log 1=0
-\]
+```
 
 Substituting:
 
-\[
-KL_j
-=
-\frac{1}{2}(0+1-1-0)
-=0
-\]
+```math
+KL_j = \frac{1}{2}(0+1-1-0) =0
+```
 
 Consequently:
 
-\[
+```math
 \boxed{D_{KL}=0}
-\]
+```
 
-This is an important mathematical sanity check for the implementation.
+This is an important mathematical sanity check.
 
 ---
 
@@ -861,71 +600,77 @@ This is an important mathematical sanity check for the implementation.
 
 The approximate posterior is defined as:
 
-\[
-z\sim\mathcal{N}(\mu,\operatorname{diag}(\sigma^2))
-\]
+```math
+z\sim\mathcal{N}(\mu,\mathrm{diag}(\sigma^2))
+```
 
 Direct sampling makes differentiation through the stochastic sampling operation difficult.
 
 The reparameterization trick introduces an independent standard Gaussian noise variable:
 
-\[
+```math
 \epsilon\sim\mathcal{N}(0,I)
-\]
+```
 
 The latent variable is then expressed as:
 
-\[
-\boxed{
-z=\mu+\sigma\odot\epsilon
-}
-\]
+```math
+\boxed{ z=\mu+\sigma\odot\epsilon }
+```
 
-where \(\odot\) denotes element-wise multiplication.
+where $`\odot`$ denotes element-wise multiplication.
 
 Since:
 
-\[
+```math
 v=\log\sigma^2
-\]
+```
 
 the standard deviation is:
 
-\[
+```math
 \sigma=\exp\left(\frac{v}{2}\right)
-\]
+```
 
 Therefore:
 
-\[
-\boxed{
-z=\mu+\exp\left(\frac{v}{2}\right)\odot\epsilon
-}
-\]
+```math
+\boxed{ z=\mu+\exp\left(\frac{v}{2}\right)\odot\epsilon }
+```
+
+The difficulty is that the expectation itself depends on $`\phi`$, so the gradient cannot simply be moved inside it:
+
+```math
+\nabla_\phi\,\mathbb{E}_{q_\phi(z\mid x)}[f(z)]\neq\mathbb{E}_{q_\phi(z\mid x)}[\nabla_\phi f(z)]
+```
+
+Here $`f(z)=\log p_\theta(x\mid z)`$. After the substitution, the randomness comes from $`\epsilon`$, whose distribution does not depend on $`\phi`$, so the exchange is valid:
+
+```math
+\nabla_\phi\,\mathbb{E}_{q_\phi(z\mid x)}[f(z)]=\mathbb{E}_{\epsilon\sim\mathcal{N}(0,I)}\left[\nabla_\phi f(\mu+\sigma\odot\epsilon)\right]
+```
+
+A shifted and scaled Gaussian is still Gaussian, so $`z`$ has exactly the distribution $`q_\phi(z\mid x)`$.
 
 ### 8.1 Distribution Preservation
 
 The expected value of the transformed variable is:
 
-\[
-\mathbb{E}[z]
-=
-\mathbb{E}[\mu+\sigma\odot\epsilon]
-\]
+```math
+\mathbb{E}[z] = \mathbb{E}[\mu+\sigma\odot\epsilon]
+```
 
-Since \(\mu\) and \(\sigma\) are fixed with respect to the random noise and \(\mathbb{E}[\epsilon]=0\):
+Since $`\mu`$ and $`\sigma`$ are fixed with respect to the random noise and $`\mathbb{E}[\epsilon]=0`$:
 
-\[
+```math
 \boxed{\mathbb{E}[z]=\mu}
-\]
+```
 
 Its covariance is:
 
-\[
-\operatorname{Cov}(z)
-=
-\operatorname{diag}(\sigma^2)
-\]
+```math
+\mathrm{Cov}(z) = \mathrm{diag}(\sigma^2)
+```
 
 Thus, the transformed variable follows the required approximate posterior distribution.
 
@@ -933,28 +678,21 @@ Thus, the transformed variable follows the required approximate posterior distri
 
 For an individual latent dimension:
 
-\[
+```math
 z_j=\mu_j+\exp\left(\frac{v_j}{2}\right)\epsilon_j
-\]
+```
 
 The derivative with respect to the mean is:
 
-\[
-\boxed{
-\frac{\partial z_j}{\partial\mu_j}=1
-}
-\]
+```math
+\boxed{ \frac{\partial z_j}{\partial\mu_j}=1 }
+```
 
 The derivative with respect to the log variance is:
 
-\[
-\boxed{
-\frac{\partial z_j}{\partial v_j}
-=
-\frac{1}{2}
-\exp\left(\frac{v_j}{2}\right)\epsilon_j
-}
-\]
+```math
+\boxed{ \frac{\partial z_j}{\partial v_j} = \frac{1}{2} \exp\left(\frac{v_j}{2}\right)\epsilon_j }
+```
 
 These derivatives allow gradients to propagate through the latent representation to the encoder parameters.
 
@@ -964,44 +702,33 @@ These derivatives allow gradients to propagate through the latent representation
 
 The reconstruction term contains an expectation:
 
-\[
-\mathbb{E}_{q_\phi(z\mid x)}
-[\log p_\theta(x\mid z)]
-\]
+```math
+\mathbb{E}_{q_\phi(z\mid x)} [\log p_\theta(x\mid z)]
+```
 
-This expectation can be approximated using \(K\) samples from the approximate posterior:
+This expectation can be approximated using $`K`$ samples from the approximate posterior:
 
-\[
-\mathbb{E}_{q_\phi(z\mid x)}
-[\log p_\theta(x\mid z)]
-\approx
-\frac{1}{K}
-\sum_{k=1}^{K}
-\log p_\theta(x\mid z^{(k)})
-\]
+```math
+\mathbb{E}_{q_\phi(z\mid x)} [\log p_\theta(x\mid z)] \approx \frac{1}{K} \sum_{k=1}^{K} \log p_\theta(x\mid z^{(k)})
+```
 
 where:
 
-\[
-z^{(k)}
-=
-\mu+\sigma\odot\epsilon^{(k)}
-\]
+```math
+z^{(k)} = \mu+\sigma\odot\epsilon^{(k)}
+```
 
 and:
 
-\[
+```math
 \epsilon^{(k)}\sim\mathcal{N}(0,I)
-\]
+```
 
 For one latent sample per observation:
 
-\[
-\mathbb{E}_{q_\phi(z\mid x)}
-[\log p_\theta(x\mid z)]
-\approx
-\log p_\theta(x\mid z^{(1)})
-\]
+```math
+\mathbb{E}_{q_\phi(z\mid x)} [\log p_\theta(x\mid z)] \approx \log p_\theta(x\mid z^{(1)})
+```
 
 The Gaussian KL term is evaluated analytically and does not require Monte Carlo estimation.
 
@@ -1011,215 +738,90 @@ The Gaussian KL term is evaluated analytically and does not require Monte Carlo 
 
 The VAE learning objective is to maximize:
 
-\[
-\max_{\theta,\phi}
-\mathcal{L}_{ELBO}
-\]
+```math
+\max_{\theta,\phi} \mathcal{L}_{ELBO}
+```
 
 Since gradient-based optimizers minimize a loss, the negative ELBO is used:
 
-\[
-\mathcal{L}_{VAE}
-=
--\mathcal{L}_{ELBO}
-\]
+```math
+\mathcal{L}_{VAE} = -\mathcal{L}_{ELBO}
+```
 
 Substituting the ELBO expression:
 
-\[
-\mathcal{L}_{VAE}
-=
--\mathbb{E}_{q_\phi(z\mid x)}
-[\log p_\theta(x\mid z)]
-+
-D_{KL}
-\left(
-q_\phi(z\mid x)\|p(z)
-\right)
-\]
+```math
+\mathcal{L}_{VAE} = -\mathbb{E}_{q_\phi(z\mid x)} [\log p_\theta(x\mid z)] + D_{KL} \left( q_\phi(z\mid x)\Vert{}p(z) \right)
+```
 
 Defining the reconstruction loss:
 
-\[
-\mathcal{L}_{recon}
-=
--\mathbb{E}_{q_\phi(z\mid x)}
-[\log p_\theta(x\mid z)]
-\]
+```math
+\mathcal{L}_{recon} = -\mathbb{E}_{q_\phi(z\mid x)} [\log p_\theta(x\mid z)]
+```
 
 And the KL loss:
 
-\[
-\mathcal{L}_{KL}
-=
-D_{KL}
-\left(
-q_\phi(z\mid x)\|p(z)
-\right)
-\]
+```math
+\mathcal{L}_{KL} = D_{KL} \left( q_\phi(z\mid x)\Vert{}p(z) \right)
+```
 
 The final standard VAE objective becomes:
 
-\[
-\boxed{
-\mathcal{L}_{VAE}
-=
-\mathcal{L}_{recon}
-+
-\mathcal{L}_{KL}
-}
-\]
+```math
+\boxed{ \mathcal{L}_{VAE} = \mathcal{L}_{recon} + \mathcal{L}_{KL} }
+```
 
 For a batch of observations, using one latent sample per observation:
 
-\[
-\boxed{
-\widehat{\mathcal{L}}_{VAE}^{batch}
-=
-\frac{1}{B}
-\sum_{b=1}^{B}
-\left[
-\sum_{i=1}^{784}
-\ell(a_{b,i},x_{b,i})
-+
-\frac{1}{2}
-\sum_{j=1}^{d}
-\left(
-\mu_{b,j}^2+\exp(v_{b,j})
--1-v_{b,j}
-\right)
-\right]
-}
-\]
+```math
+\boxed{ \widehat{\mathcal{L}}_{VAE}^{batch} = \frac{1}{B} \sum_{b=1}^{B} \left[ \sum_{i=1}^{784} \ell(a_{b,i},x_{b,i}) + \frac{1}{2} \sum_{j=1}^{d} \left( \mu_{b,j}^2+\exp(v_{b,j}) -1-v_{b,j} \right) \right] }
+```
 
-This matches the reduction convention used in the project's loss implementation: pixel losses are summed per image, KL contributions are summed per image, and the combined objective is averaged across the batch.
-
-### Final ELBO and Negative ELBO Objectives
-
-The final ELBO maximization objective is:
-
-$$
-\boxed{
-\mathcal{L}_{ELBO}(x)
-=
-\mathbb{E}_{q_\phi(z|x)}
-[\log p_\theta(x|z)]
--
-D_{KL}(q_\phi(z|x)\|p(z))
-}
-$$
-
-Since gradient-based optimizers minimize a loss,
-the negative ELBO is used:
-
-$$
-\boxed{
-\mathcal{L}_{Negative\ ELBO}
-=
--\mathbb{E}_{q_\phi(z|x)}
-[\log p_\theta(x|z)]
-+
-D_{KL}(q_\phi(z|x)\|p(z))
-}
-$$
-
-Defining the reconstruction loss as the negative
-expected reconstruction log-likelihood:
-
-$$
-\mathcal{L}_{recon}
-=
--\mathbb{E}_{q_\phi(z|x)}
-[\log p_\theta(x|z)]
-$$
-
-The final standard VAE objective is:
-
-$$
-\boxed{
-\mathcal{L}_{VAE}
-=
-\mathcal{L}_{recon}
-+
-\mathcal{L}_{KL}
-}
-$$
-
-
-
+---
 ## 11. Extension to Beta-VAE
 
 Beta-VAE introduces a weighting coefficient that controls the contribution of KL regularization.
 
 The objective is:
 
-\[
-\boxed{
-\mathcal{L}_{\beta}
-=
-\mathcal{L}_{recon}
-+
-\beta\mathcal{L}_{KL}
-}
-\]
+```math
+\boxed{ \mathcal{L}_{\beta} = \mathcal{L}_{recon} + \beta\mathcal{L}_{KL} }
+```
 
 The complete batch-level objective is:
 
-\[
-\boxed{
-\widehat{\mathcal{L}}_{\beta}^{batch}
-=
-\frac{1}{B}
-\sum_{b=1}^{B}
-\left[
-\sum_{i=1}^{784}
-\ell(a_{b,i},x_{b,i})
-+
-\frac{\beta}{2}
-\sum_{j=1}^{d}
-\left(
-\mu_{b,j}^2+\exp(v_{b,j})
--1-v_{b,j}
-\right)
-\right]
-}
-\]
+```math
+\boxed{ \widehat{\mathcal{L}}_{\beta}^{batch} = \frac{1}{B} \sum_{b=1}^{B} \left[ \sum_{i=1}^{784} \ell(a_{b,i},x_{b,i}) + \frac{\beta}{2} \sum_{j=1}^{d} \left( \mu_{b,j}^2+\exp(v_{b,j}) -1-v_{b,j} \right) \right] }
+```
 
 ### 11.1 Standard VAE
 
 When:
 
-\[
+```math
 \beta=1
-\]
+```
 
 The objective becomes:
 
-\[
-\mathcal{L}_{\beta=1}
-=
-\mathcal{L}_{recon}
-+
-\mathcal{L}_{KL}
-\]
+```math
+\mathcal{L}_{\beta=1} = \mathcal{L}_{recon} + \mathcal{L}_{KL}
+```
 
 Therefore:
 
-\[
-\boxed{
-\mathcal{L}_{\beta=1}
-=
--\mathcal{L}_{ELBO}
-}
-\]
+```math
+\boxed{ \mathcal{L}_{\beta=1} = -\mathcal{L}_{ELBO} }
+```
 
 ### 11.2 Increased KL Regularization
 
 When:
 
-\[
+```math
 \beta>1
-\]
+```
 
 The objective places greater emphasis on matching the approximate posterior to the prior.
 
@@ -1229,9 +831,9 @@ This encourages stronger regularization of the latent space and may affect recon
 
 When:
 
-\[
+```math
 0<\beta<1
-\]
+```
 
 The KL term has a smaller contribution to the total objective.
 
@@ -1241,187 +843,31 @@ This weakens the regularization imposed on the latent distribution.
 
 When:
 
-\[
+```math
 \beta=0
-\]
+```
 
 The objective reduces to:
 
-\[
-\boxed{
-\mathcal{L}_{\beta=0}
-=
-\mathcal{L}_{recon}
-}
-\]
+```math
+\boxed{ \mathcal{L}_{\beta=0} = \mathcal{L}_{recon} }
+```
 
 This removes explicit KL regularization from the training objective.
 
 The stochastic encoder may still be present, so this configuration is not necessarily equivalent to a deterministic autoencoder.
 
----
 
-## 12. Mapping Mathematical Objectives to PyTorch Implementation
 
-The derived mathematical objectives are implemented in `src/loss.py`.
+Without the KL penalty, the encoder is free to make $`\sigma`$ very small and to place the means far from the origin. The decoder only learns the regions of latent space that the encoder uses, so samples $`z\sim\mathcal{N}(0,I)`$ may fall where it was never trained. Reconstructions can then be good while prior samples are poor.
 
-| Mathematical Component | PyTorch Implementation | Purpose |
-|---|---|---|
-| Reconstruction loss | `reconstruction_loss()` | Computes BCE reconstruction error |
-| Gaussian KL divergence | `kl_divergence()` | Regularizes the approximate posterior |
-| Negative ELBO | `negative_elbo()` | Computes reconstruction + KL |
-| Beta-VAE | `beta_vae_loss()` | Applies beta-weighted KL regularization |
-| Per-dimension KL | `kl_per_dimension()` | Measures individual latent dimension contributions |
-| Loss monitoring | `loss_components()` | Returns individual and combined loss values |
-
-### 12.1 Reconstruction Loss
-
-Mathematical expression:
-
-\[
-\mathcal{L}_{recon}
-=
-\frac{1}{B}
-\sum_{b=1}^{B}
-\sum_{i=1}^{784}
-\ell(a_{b,i},x_{b,i})
-\]
-
-Implementation:
-
-```python
-pixel_loss = F.binary_cross_entropy_with_logits(
-    recon_logits, x, reduction="none"
-)
-
-image_loss = pixel_loss.flatten(start_dim=1).sum(dim=1)
-
-return image_loss.mean()
-```
-
-### 12.2 KL Divergence
-
-Mathematical expression:
-
-\[
-\mathcal{L}_{KL}
-=
--\frac{1}{2B}
-\sum_{b=1}^{B}
-\sum_{j=1}^{d}
-\left(
-1+v_{b,j}-\mu_{b,j}^2-\exp(v_{b,j})
-\right)
-\]
-
-Implementation:
-
-```python
-kl_per_dim = -0.5 * (
-    1 + logvar - mu.pow(2) - logvar.exp()
-)
-
-kl_per_image = kl_per_dim.sum(dim=1)
-
-return kl_per_image.mean()
-```
-
-### 12.3 Negative ELBO
-
-Mathematical expression:
-
-\[
-\mathcal{L}_{VAE}
-=
-\mathcal{L}_{recon}
-+
-\mathcal{L}_{KL}
-\]
-
-Implementation:
-
-```python
-return recon + kl
-```
-
-### 12.4 Beta-VAE
-
-Mathematical expression:
-
-\[
-\mathcal{L}_{\beta}
-=
-\mathcal{L}_{recon}
-+
-\beta\mathcal{L}_{KL}
-\]
-
-Implementation:
-
-```python
-return recon + beta * kl
-```
-
----
-
-## 13. Mathematical Sanity Checks
-
-The following properties can be used to verify the mathematical and numerical behavior of the loss implementation.
-
-### 13.1 Zero KL Condition
-
-When:
-
-\[
-\mu=0,\qquad \text{logvar}=0
-\]
-
-The approximate posterior becomes identical to the standard normal prior.
-
-Therefore:
-
-\[
-D_{KL}(q_\phi(z\mid x)\|p(z))=0
-\]
-
-### 13.2 Non-Negative KL Divergence
-
-KL divergence satisfies:
-
-\[
-D_{KL}(q\|p)\geq0
-\]
-
-The computed KL loss should therefore be non-negative, apart from negligible floating-point errors.
-
-### 13.3 Beta Equals One
-
-When:
-
-\[
-\beta=1
-\]
-
-The Beta-VAE objective becomes the standard Negative ELBO:
-
-\[
-\mathcal{L}_{\beta-VAE}
-=
-\mathcal{L}_{Negative\ ELBO}
-\]
-
-### 13.4 Per-Dimension KL Consistency
-
-The sum of average KL contributions across latent dimensions should equal the scalar KL divergence:
-
-\[
-\sum_{j=1}^{d}\overline{KL}_j
-=
-\mathcal{L}_{KL}
-\]
-
-These properties can be tested using unit tests in `tests/test_loss.py`.
+Note also that for $`\beta\geq1`$, $`-\mathcal{L}_\beta`$ is still a lower bound on the log-likelihood because the KL term is non-negative. For $`\beta<1`$ this is not guaranteed.
 
 
 
+## References
+
+- Kingma, D. P., & Welling, M. (2013). Auto-Encoding Variational Bayes.
+- Doersch, C. (2016). Tutorial on Variational Autoencoders.
+- Higgins, I., et al. (2017). β-VAE: Learning Basic Visual Concepts with a Constrained Variational Framework. ICLR.
 
