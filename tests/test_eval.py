@@ -36,8 +36,8 @@ class DummyVAE(nn.Module):
 
         return recon_logits, mu, logvar
 
-    def decode(self, z):
-        return z[:, :1].expand(-1, 784)
+    def decoder(self, z):
+      return z[:, :1].expand(-1, 784)
 
 
 class EvaluationTests(unittest.TestCase):

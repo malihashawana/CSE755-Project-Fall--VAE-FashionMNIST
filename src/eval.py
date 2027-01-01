@@ -180,7 +180,7 @@ def save_prior_samples(
             generator=generator,
         ).to(device)
 
-        logits = model.decode(z)
+        logits = model.decoder(z)
 
         generated_images = torch.sigmoid(logits)
 
