@@ -46,13 +46,13 @@ def test_near_perfect_reconstruction():
 
 
 # 3. Zero KL divergence
-def test_zero_kl_divergence():
-    mu = torch.zeros(2, 8)
-    logvar = torch.zeros(2, 8)
+@pytest.mark.parametrize("latent_dim", [2, 8])
+def test_zero_kl_divergence(latent_dim):
+    mu = torch.zeros(2, latent_dim)
+    logvar = torch.zeros(2, latent_dim)
 
-    actual = kl_divergence(mu, logvar)
-
-    assert actual.item() == pytest.approx(0.0)
+    assert kl_divergence(mu, logvar).item() == 0.0
+    assert torch.all(kl_per_dimension(mu, logvar) == 0.0)
 
 
 # 4. Non-zero KL divergence
