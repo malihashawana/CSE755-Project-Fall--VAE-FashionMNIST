@@ -1,0 +1,11 @@
+
+{
+    "experiment": "F",
+    "description": "Random seed comparison",
+    "latent_dim": 2,
+    "beta": 1.0,
+    "epochs": 10,
+    "learning_rate": 0.001,
+    "batch_size": 128,
+    "seeds": [1002, 1003]
+}
