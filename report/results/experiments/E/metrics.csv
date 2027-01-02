@@ -1,0 +1,2 @@
+experiment,variant,run,latent_dim,beta,seed,epochs,reconstruction_loss,kl_divergence,negative_elbo,total_loss,kl_per_dimension
+E,beta_0,d2_beta0_seed1002_e10_lr0.001_bs128,2,0.0,1002,10,249.59468952636718,40.18620414428711,289.78089345703125,249.59468952636718,"[18.29892921447754, 21.88727569580078]"
