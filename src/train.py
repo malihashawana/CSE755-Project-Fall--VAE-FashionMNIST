@@ -169,7 +169,8 @@ def run_training(
     # Load dataset
     train_loader, val_loader = train_val_loaders(
         seed=seed,
-        batch_size=batch_size
+        batch_size=batch_size,
+        split_seed=1002
     )
 
     print(f"Training images: {len(train_loader.dataset)}")
