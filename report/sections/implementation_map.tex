@@ -1,0 +1,40 @@
+\section{From the ELBO derivation to the implementation}
+\label{app:implementation-map}
+
+Table~\ref{tab:implementation-map} follows one image through the VAE.
+The encoder predicts $\mu$ and $v=\log\sigma^2$. A single draw of $z$
+estimates the reconstruction term, while the Gaussian KL term is exact.
+The code sums over pixels for reconstruction ($R$) and over latent
+coordinates for KL ($K$), then averages each quantity over the batch.
+
+\begin{table}[htbp]
+\centering
+\caption{Implementation of the VAE objective. Section numbers refer to
+\texttt{docs/elbo\_derivation.md}. File paths are relative to \texttt{src/}
+at commit \texttt{8f9fe75}. Line ranges are inclusive.}
+\label{tab:implementation-map}
+\small
+\begin{tabular}{@{}p{.22\linewidth}p{.49\linewidth}l@{}}
+\toprule
+Step & Computation & Source lines \\
+\midrule
+Posterior (\S3) & The encoder returns $\mu$ and $v$ for the diagonal Gaussian $q_\phi(z\mid x)$. & \texttt{model.py:16--21} \\
+Sampling (\S8) & Draw $\epsilon\sim\mathcal{N}(0,I)$ and set $z=\mu+\exp(v/2)\odot\epsilon$. & \texttt{model.py:40--42} \\
+Estimate (\S9) & Encode, sample once and decode to obtain pixel logits. & \texttt{model.py:53--57} \\
+Likelihood (\S6) & The decoder returns logits for all 784 pixels, before the sigmoid. & \texttt{model.py:33--38} \\
+Reconstruction (\S6) & Compute $R$ with binary cross-entropy on logits and pixel targets in $[0,1]$. & \texttt{loss.py:5--12} \\
+Gaussian KL (\S7) & For the standard normal prior, sum $\frac{1}{2}(\mu_j^2+\exp(v_j)-1-v_j)$ over $j$. & \texttt{loss.py:14--21} \\
+KL by axis (\S7) & Average each coordinate's KL over images to identify unused dimensions. & \texttt{loss.py:36--41} \\
+ELBO (\S\S4, 10) & Report $R+K$ as negative ELBO and $-(R+K)$ as ELBO. & \texttt{loss.py:44--51} \\
+Training (\S11) & Compute $R+\beta K$ as \texttt{total\_loss}. & \texttt{loss.py:49--55} \\
+Update (\S11) & Backpropagate \texttt{total\_loss} and apply the optimizer step. & \texttt{train.py:81--97} \\
+Evaluation & Weight batch means by batch size and divide the totals by the image count. & \texttt{eval.py:78--107} \\
+Prior (\S1) & Draw $z\sim\mathcal{N}(0,I)$ and apply the sigmoid to decoded logits to obtain pixel probabilities. & \texttt{model.py:60--63} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+At $\beta=1$, the training loss equals the estimated negative ELBO.
+At $\beta=0$, training still samples $z$ but only reconstruction contributes
+to the gradient. Evaluation continues to report the unweighted KL and
+negative ELBO for comparison across runs.
