@@ -6,7 +6,7 @@ From the project root, run these commands in PowerShell with Python 3.12.
 py -3.12 -m venv .venv
 .\.venv\Scripts\python.exe -m pip install -r requirements.txt
 .\.venv\Scripts\python.exe -m src.data
-.\.venv\Scripts\python.exe -m unittest discover -s tests
+.\.venv\Scripts\python.exe -m pytest tests
 ```
 
 The first run downloads [Fashion-MNIST](https://github.com/zalandoresearch/fashion-mnist)
@@ -29,3 +29,4 @@ use this seed by default to recreate the split and training shuffle order on eac
 ## AI assistance
 
 Codex generated the tests and setup instructions.
+Claude code reviewed the zero-KL test(T11) and suggested the revsed test. 
