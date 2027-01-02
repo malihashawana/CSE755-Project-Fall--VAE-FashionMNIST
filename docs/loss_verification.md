@@ -16,7 +16,7 @@ $$
 
 Expected implementation: `binary_cross_entropy_with_logits` with `reduction="none"`, flatten non-batch dimensions, sum pixels, then average images. Decoder must supply raw logits, not sigmoid probabilities. For fractional grayscale targets this is a soft-target BCE objective; a literal Bernoulli observation model assumes binary observations. Check preprocessing and report this modeling distinction.
 
-**Reviewer findings:** Pending.
+**Reviewer findings:** Matches section 6.3. The decoder gives raw logits; the loss sums over 784 pixels, then averages over the batch. Grayscale pixels are soft targets, so this is not an exact likelihood (section 6.4).
 
 ### 2.2 Gaussian KL — `kl_divergence`
 
@@ -26,7 +26,7 @@ $$
 
 Check sign, squared mean, exponentiation of log variance, latent summation and batch averaging. KL should be nonnegative up to floating-point tolerance.
 
-**Reviewer findings:** Pending.
+**Reviewer findings:** Matches section 7.5 in sign and all four terms. Sums over latent dimensions, then averages over the batch.
 
 ### 2.3 Negative ELBO — `negative_elbo`
 
