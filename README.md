@@ -29,4 +29,4 @@ use this seed by default to recreate the split and training shuffle order on eac
 ## AI assistance
 
 Codex generated the tests and setup instructions.
-Claude code reviewed the zero-KL test(T11) and suggested the revsed test. 
+Claude code reviewed the zero-KL test(T11), T12: test derivation, and suggested the revised test. 
