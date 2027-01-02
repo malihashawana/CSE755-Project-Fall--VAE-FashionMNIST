@@ -1,0 +1,15 @@
+
+{
+    "experiment": "C",
+    "description": "Latent space traversal and interpolation",
+    "latent_dim": 8,
+    "beta": 1.0,
+    "epochs": 10,
+    "learning_rate": 0.001,
+    "batch_size": 128,
+    "seed": 1002,
+    "traversal_dimensions": [0, 1, 2],
+    "traversal_min": -3,
+    "traversal_max": 3,
+    "traversal_steps": 11
+}

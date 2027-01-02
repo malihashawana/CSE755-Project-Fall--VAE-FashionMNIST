@@ -1,0 +1,11 @@
+
+{
+    "experiment": "A",
+    "description": "Beta sweep experiment",
+    "latent_dim": 2,
+    "beta_values": [1.0, 2.0, 8.0],
+    "epochs": 10,
+    "learning_rate": 0.001,
+    "batch_size": 128,
+    "seed": 1002
+}
